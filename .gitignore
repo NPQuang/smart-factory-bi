@@ -1,0 +1,38 @@
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+.venv/
+venv/
+env/
+.ipynb_checkpoints/
+
+# Environment & Secrets
+.env
+
+# Raw & Large Data (Never commit large datasets to GitHub!)
+data/raw/*
+!data/raw/.gitkeep
+data/dummy_gold/*.csv
+!data/dummy_gold/.gitkeep
+data/silver_local/
+data/gold_exports/
+
+# Spark & Hadoop temp files
+spark-warehouse/
+metastore_db/
+derby.log
+*.crc
+._SUCCESS.crc
+
+# Docker volumes
+docker/minio_data/
+docker/postgres_data/
+
+# Power BI temp/backup
+dashboard/*.pbix.bak
+dashboard/~$*
+
+# OS
+.DS_Store
+Thumbs.db

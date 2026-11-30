@@ -1,0 +1,6 @@
+failure_type_id,failure_code,failure_name,severity,avg_repair_cost,avg_preventive_cost,recommended_action
+0,NONE,"Normal Operation",Low,0.00,0.00,"Continue standard automated telemetry monitoring"
+1,AIR_LEAK_SYS,"Pneumatic System Air Leak",Critical,3200.00,400.00,"Inspect pneumatic pilot valve and main air-dryer discharge line for pressure loss"
+2,AIR_LEAK_CLI,"Client Subsystem Air Leak",High,2400.00,350.00,"Pressure-test downstream client manifold and replace worn seals"
+3,OIL_LEAK,"Compressor Oil Leak & Overheat",Critical,4800.00,550.00,"Check oil reservoir level, inspect cooling circuit, and verify shaft seals immediately"
+4,VALVE_DEG,"Intake/Discharge Valve Degradation",Medium,1800.00,300.00,"Recalibrate COMP/MPG solenoids and clean air-dryer tower valves"

@@ -1,0 +1,66 @@
+[
+  {
+    "machine_id": "APU-01",
+    "machine_name": "Air Production Unit #1 (Primary MetroPT-3)",
+    "machine_type": "Rotary Screw Air Compressor",
+    "plant_name": "Plant North - Line A",
+    "production_line": "Line-A1",
+    "install_year": 2020,
+    "rated_pressure_bar": 10.0,
+    "downtime_cost_per_hr": 4500.0,
+    "maintenance_specs": {
+      "oil_temp_warn_c": 70.0,
+      "oil_temp_crit_c": 78.0,
+      "dv_pressure_warn_bar": 0.5,
+      "inspection_interval_hrs": 500
+    }
+  },
+  {
+    "machine_id": "APU-02",
+    "machine_name": "Air Production Unit #2 (Fleet Benchmark)",
+    "machine_type": "Rotary Screw Air Compressor",
+    "plant_name": "Plant North - Line B",
+    "production_line": "Line-B1",
+    "install_year": 2021,
+    "rated_pressure_bar": 10.0,
+    "downtime_cost_per_hr": 4200.0,
+    "maintenance_specs": {
+      "oil_temp_warn_c": 70.0,
+      "oil_temp_crit_c": 78.0,
+      "dv_pressure_warn_bar": 0.5,
+      "inspection_interval_hrs": 500
+    }
+  },
+  {
+    "machine_id": "APU-03",
+    "machine_name": "Air Production Unit #3 (Heavy Load)",
+    "machine_type": "Dual-Stage Air Compressor",
+    "plant_name": "Plant South - Line A",
+    "production_line": "Line-A2",
+    "install_year": 2019,
+    "rated_pressure_bar": 10.5,
+    "downtime_cost_per_hr": 5100.0,
+    "maintenance_specs": {
+      "oil_temp_warn_c": 72.0,
+      "oil_temp_crit_c": 80.0,
+      "dv_pressure_warn_bar": 0.6,
+      "inspection_interval_hrs": 400
+    }
+  },
+  {
+    "machine_id": "APU-04",
+    "machine_name": "Air Production Unit #4 (Auxiliary)",
+    "machine_type": "Rotary Screw Air Compressor",
+    "plant_name": "Plant South - Line B",
+    "production_line": "Line-B2",
+    "install_year": 2022,
+    "rated_pressure_bar": 10.0,
+    "downtime_cost_per_hr": 3800.0,
+    "maintenance_specs": {
+      "oil_temp_warn_c": 70.0,
+      "oil_temp_crit_c": 78.0,
+      "dv_pressure_warn_bar": 0.5,
+      "inspection_interval_hrs": 600
+    }
+  }
+]
