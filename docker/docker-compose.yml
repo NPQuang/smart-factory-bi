@@ -1,43 +1,32 @@
-version: "3.8"
-
 services:
   # ==========================================================
-  # 1. BRONZE & SILVER DATA LAKE (MinIO - S3 Compatible)
+  # 1. BRONZE & SILVER DATA LAKE (RustFS - S3 Compatible)
   # ==========================================================
-  minio:
-    image: minio/minio:latest
-    container_name: sf_minio
+  rustfs-init:
+    image: alpine:latest
+    container_name: sf_rustfs_init
+    command: ["sh", "-c", "chown -R 10001:10001 /data"]
+    volumes:
+      - rustfs_data:/data
+
+  rustfs:
+    image: rustfs/rustfs:latest
+    container_name: sf_rustfs
+    depends_on:
+      rustfs-init:
+        condition: service_completed_successfully
     ports:
       - "9000:9000"   # S3 API
       - "9001:9001"   # Web Console (http://localhost:9001)
     environment:
-      MINIO_ROOT_USER: ${MINIO_ROOT_USER:-minioadmin}
-      MINIO_ROOT_PASSWORD: ${MINIO_ROOT_PASSWORD:-minioadmin123}
-    command: server /data --console-address ":9001"
+      RUSTFS_VOLUMES: /data
+      RUSTFS_ADDRESS: 0.0.0.0:9000
+      RUSTFS_CONSOLE_ADDRESS: 0.0.0.0:9001
+      RUSTFS_CONSOLE_ENABLE: "true"
+      RUSTFS_ACCESS_KEY: ${MINIO_ROOT_USER:-minioadmin}
+      RUSTFS_SECRET_KEY: ${MINIO_ROOT_PASSWORD:-minioadmin123}
     volumes:
-      - minio_data:/data
-    healthcheck:
-      test: ["CMD", "curl", "-f", "http://localhost:9000/minio/health/live"]
-      interval: 10s
-      timeout: 5s
-      retries: 5
-
-  # Automatically creates bronze & silver buckets on startup
-  minio-init:
-    image: minio/mc:latest
-    container_name: sf_minio_init
-    depends_on:
-      minio:
-        condition: service_healthy
-    entrypoint: >
-      /bin/sh -c "
-      mc alias set local http://minio:9000 ${MINIO_ROOT_USER:-minioadmin} ${MINIO_ROOT_PASSWORD:-minioadmin123};
-      mc mb -p local/bronze || true;
-      mc mb -p local/silver || true;
-      mc mb -p local/gold-exports || true;
-      echo 'MinIO buckets initialized successfully.';
-      exit 0;
-      "
+      - rustfs_data:/data
 
   # ==========================================================
   # 2. GOLD DATA WAREHOUSE (PostgreSQL Star Schema)
@@ -61,33 +50,26 @@ services:
       retries: 5
 
   # ==========================================================
-  # 3. OPTIONAL: DISTRIBUTED SPARK CLUSTER (Use for Demo Video)
-  # Run with: docker compose --profile cluster up -d
+  # 3. OPTIONAL: DISTRIBUTED SPARK CLUSTER (For Demo Video)
+  # Run with: docker compose -f docker/docker-compose.yml --profile cluster up -d
   # ==========================================================
   spark-master:
-    image: bitnami/spark:3.5
+    image: apache/spark:3.5.3
     container_name: sf_spark_master
     profiles: ["cluster"]
-    environment:
-      - SPARK_MODE=master
-      - SPARK_RPC_AUTHENTICATION_ENABLED=no
-      - SPARK_RPC_ENCRYPTION_ENABLED=no
+    command: /opt/spark/bin/spark-class org.apache.spark.deploy.master.Master
     ports:
-      - "8080:8080"   # Spark Master Web UI
-      - "7077:7077"   # Spark Master URL
+      - "8080:8080"
+      - "7077:7077"
 
   spark-worker:
-    image: bitnami/spark:3.5
+    image: apache/spark:3.5.3
     container_name: sf_spark_worker
     profiles: ["cluster"]
     depends_on:
       - spark-master
-    environment:
-      - SPARK_MODE=worker
-      - SPARK_MASTER_URL=spark://spark-master:7077
-      - SPARK_WORKER_MEMORY=2G
-      - SPARK_WORKER_CORES=2
+    command: /opt/spark/bin/spark-class org.apache.spark.deploy.worker.Worker spark://spark-master:7077
 
 volumes:
-  minio_data:
+  rustfs_data:
   postgres_data:
