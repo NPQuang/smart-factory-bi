@@ -16,7 +16,7 @@ services:
       rustfs-init:
         condition: service_completed_successfully
     ports:
-      - "9000:9000"   # S3 API
+      - "9000:9000"   # S3 API (compatible with minio Python SDK)
       - "9001:9001"   # Web Console (http://localhost:9001)
     environment:
       RUSTFS_VOLUMES: /data
@@ -29,7 +29,7 @@ services:
       - rustfs_data:/data
 
   # ==========================================================
-  # 2. GOLD DATA WAREHOUSE (PostgreSQL Star Schema)
+  # 2. GOLD DATA WAREHOUSE (PostgreSQL Star Schema + App Auth)
   # ==========================================================
   postgres:
     image: postgres:16-alpine
@@ -43,32 +43,12 @@ services:
     volumes:
       - postgres_data:/var/lib/postgresql/data
       - ../sql_warehouse/01_init_star_schema.sql:/docker-entrypoint-initdb.d/01_init_star_schema.sql:ro
+      - ../sql_warehouse/02_init_auth_and_actions.sql:/docker-entrypoint-initdb.d/02_init_auth_and_actions.sql:ro
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-dw_admin} -d ${POSTGRES_DB:-smart_factory_dw}"]
       interval: 10s
       timeout: 5s
       retries: 5
-
-  # ==========================================================
-  # 3. OPTIONAL: DISTRIBUTED SPARK CLUSTER (For Demo Video)
-  # Run with: docker compose -f docker/docker-compose.yml --profile cluster up -d
-  # ==========================================================
-  spark-master:
-    image: apache/spark:3.5.3
-    container_name: sf_spark_master
-    profiles: ["cluster"]
-    command: /opt/spark/bin/spark-class org.apache.spark.deploy.master.Master
-    ports:
-      - "8080:8080"
-      - "7077:7077"
-
-  spark-worker:
-    image: apache/spark:3.5.3
-    container_name: sf_spark_worker
-    profiles: ["cluster"]
-    depends_on:
-      - spark-master
-    command: /opt/spark/bin/spark-class org.apache.spark.deploy.worker.Worker spark://spark-master:7077
 
 volumes:
   rustfs_data:
