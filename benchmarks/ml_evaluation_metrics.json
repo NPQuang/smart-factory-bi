@@ -1,0 +1,306 @@
+{
+  "model": "SparkML_LogReg_EN_v4",
+  "split_quantile": 0.58,
+  "alert_threshold": 0.675,
+  "train_rows": 2548,
+  "train_positive_rows": 53,
+  "test_rows": 1868,
+  "test_positive_rows": 78,
+  "roc_auc": 0.7289,
+  "pr_auc": 0.5266,
+  "f1_score": 0.4926,
+  "f2_score": 0.5721,
+  "positive_precision": 0.4,
+  "positive_recall": 0.641,
+  "false_positive_rate": 0.0419,
+  "confusion_matrix": {
+    "tp": 50,
+    "fp": 75,
+    "fn": 28,
+    "tn": 1715
+  },
+  "top_features": [
+    {
+      "feature": "lps_roll24h_sum",
+      "importance": 0.1904
+    },
+    {
+      "feature": "oil_temp_spread",
+      "importance": 0.1831
+    },
+    {
+      "feature": "tp3_z14d",
+      "importance": 0.1592
+    },
+    {
+      "feature": "comp_active_ratio",
+      "importance": 0.0648
+    },
+    {
+      "feature": "avg_dv_pressure_bar",
+      "importance": 0.0474
+    },
+    {
+      "feature": "avg_reservoirs_bar",
+      "importance": 0.0473
+    },
+    {
+      "feature": "avg_tp3_bar",
+      "importance": 0.047
+    },
+    {
+      "feature": "comp_ratio_roll6h_avg",
+      "importance": 0.0443
+    },
+    {
+      "feature": "anomaly_count",
+      "importance": 0.0367
+    },
+    {
+      "feature": "motor_curr_z14d",
+      "importance": 0.0354
+    }
+  ],
+  "model_comparison": [
+    {
+      "model": "SparkML_RF_v4",
+      "alert_threshold": 0.5,
+      "max_test_probability": 0.5878,
+      "roc_auc": 0.6055,
+      "pr_auc": 0.0805,
+      "positive_precision": 0.0962,
+      "positive_recall": 0.0641,
+      "positive_f1": 0.0769,
+      "positive_f2": 0.0687,
+      "false_positive_rate": 0.0263,
+      "confusion_matrix": {
+        "tp": 5,
+        "fp": 47,
+        "fn": 73,
+        "tn": 1743
+      },
+      "top_features": [
+        {
+          "feature": "comp_ratio_roll6h_avg",
+          "importance": 0.1565
+        },
+        {
+          "feature": "comp_active_ratio",
+          "importance": 0.1011
+        },
+        {
+          "feature": "avg_reservoirs_bar",
+          "importance": 0.0691
+        },
+        {
+          "feature": "tp2_roll24h_max",
+          "importance": 0.0531
+        },
+        {
+          "feature": "oil_temp_spread",
+          "importance": 0.0503
+        },
+        {
+          "feature": "tp3_z14d",
+          "importance": 0.047
+        },
+        {
+          "feature": "avg_tp3_bar",
+          "importance": 0.0436
+        },
+        {
+          "feature": "dv_press_roll24h_max",
+          "importance": 0.0366
+        },
+        {
+          "feature": "lps_roll24h_sum",
+          "importance": 0.0319
+        },
+        {
+          "feature": "avg_h1_bar",
+          "importance": 0.0317
+        }
+      ]
+    },
+    {
+      "model": "SparkML_GBT_v4",
+      "alert_threshold": 0.725,
+      "max_test_probability": 0.8784,
+      "roc_auc": 0.4083,
+      "pr_auc": 0.034,
+      "positive_precision": 0.0,
+      "positive_recall": 0.0,
+      "positive_f1": 0.0,
+      "positive_f2": 0.0,
+      "false_positive_rate": 0.0804,
+      "confusion_matrix": {
+        "tp": 0,
+        "fp": 144,
+        "fn": 78,
+        "tn": 1646
+      },
+      "top_features": [
+        {
+          "feature": "comp_ratio_roll6h_avg",
+          "importance": 0.1377
+        },
+        {
+          "feature": "avg_tp3_bar",
+          "importance": 0.128
+        },
+        {
+          "feature": "lps_roll24h_sum",
+          "importance": 0.0895
+        },
+        {
+          "feature": "anomaly_count",
+          "importance": 0.0867
+        },
+        {
+          "feature": "motor_curr_roll6h_avg",
+          "importance": 0.0729
+        },
+        {
+          "feature": "avg_reservoirs_bar",
+          "importance": 0.0657
+        },
+        {
+          "feature": "tp3_z14d",
+          "importance": 0.0641
+        },
+        {
+          "feature": "comp_active_ratio",
+          "importance": 0.0595
+        },
+        {
+          "feature": "tp2_roll24h_max",
+          "importance": 0.0574
+        },
+        {
+          "feature": "tp2_z14d",
+          "importance": 0.0302
+        }
+      ]
+    },
+    {
+      "model": "SparkML_LogReg_EN_v4",
+      "alert_threshold": 0.675,
+      "max_test_probability": 0.9884,
+      "roc_auc": 0.7289,
+      "pr_auc": 0.5266,
+      "positive_precision": 0.4,
+      "positive_recall": 0.641,
+      "positive_f1": 0.4926,
+      "positive_f2": 0.5721,
+      "false_positive_rate": 0.0419,
+      "confusion_matrix": {
+        "tp": 50,
+        "fp": 75,
+        "fn": 28,
+        "tn": 1715
+      },
+      "top_features": [
+        {
+          "feature": "lps_roll24h_sum",
+          "importance": 0.1904
+        },
+        {
+          "feature": "oil_temp_spread",
+          "importance": 0.1831
+        },
+        {
+          "feature": "tp3_z14d",
+          "importance": 0.1592
+        },
+        {
+          "feature": "comp_active_ratio",
+          "importance": 0.0648
+        },
+        {
+          "feature": "avg_dv_pressure_bar",
+          "importance": 0.0474
+        },
+        {
+          "feature": "avg_reservoirs_bar",
+          "importance": 0.0473
+        },
+        {
+          "feature": "avg_tp3_bar",
+          "importance": 0.047
+        },
+        {
+          "feature": "comp_ratio_roll6h_avg",
+          "importance": 0.0443
+        },
+        {
+          "feature": "anomaly_count",
+          "importance": 0.0367
+        },
+        {
+          "feature": "motor_curr_z14d",
+          "importance": 0.0354
+        }
+      ]
+    },
+    {
+      "model": "SparkML_LogReg_L2_v4",
+      "alert_threshold": 0.65,
+      "max_test_probability": 0.996,
+      "roc_auc": 0.7314,
+      "pr_auc": 0.5144,
+      "positive_precision": 0.4,
+      "positive_recall": 0.641,
+      "positive_f1": 0.4926,
+      "positive_f2": 0.5721,
+      "false_positive_rate": 0.0419,
+      "confusion_matrix": {
+        "tp": 50,
+        "fp": 75,
+        "fn": 28,
+        "tn": 1715
+      },
+      "top_features": [
+        {
+          "feature": "lps_roll24h_sum",
+          "importance": 0.1118
+        },
+        {
+          "feature": "oil_temp_spread",
+          "importance": 0.0982
+        },
+        {
+          "feature": "tp3_z14d",
+          "importance": 0.0858
+        },
+        {
+          "feature": "avg_reservoirs_bar",
+          "importance": 0.0685
+        },
+        {
+          "feature": "avg_tp3_bar",
+          "importance": 0.0684
+        },
+        {
+          "feature": "lps_alarm_count",
+          "importance": 0.0539
+        },
+        {
+          "feature": "motor_curr_z14d",
+          "importance": 0.0445
+        },
+        {
+          "feature": "anomaly_roll72h_sum",
+          "importance": 0.0386
+        },
+        {
+          "feature": "comp_active_ratio",
+          "importance": 0.0382
+        },
+        {
+          "feature": "comp_ratio_roll6h_avg",
+          "importance": 0.0315
+        }
+      ]
+    }
+  ]
+}
