@@ -21,7 +21,8 @@
    [PostgreSQL Gold Star Schema]        <-- dim_machine, dim_time, dim_failure_type,
                  │                          fact_operations, fact_predictions
                  ▼
-     [Power BI Desktop (7 Features)]    <-- Descriptive -> Diagnostic -> Predictive -> Prescriptive
+  [Streamlit BI Web App (8 Features)]   <-- Descriptive -> Diagnostic -> Predictive -> Prescriptive
+                                            (bcrypt login, 3 roles, write-back) — `streamlit run app.py`
 ```
 
 ---
@@ -67,6 +68,12 @@ python spark_jobs/02_etl_bronze_to_silver_gold.py
 python spark_jobs/03_ml_predictive_maintenance.py
 ```
 
+### 5. Launch the BI Web App (Module M4)
+```bash
+streamlit run app.py   # http://localhost:8501 — demo logins: admin/admin123, exec/exec123, engineer/eng123
+```
+See `docs/M4_BI_WEB_APP.md` for roles, features and the demo script.
+
 ---
 
 ## Repository Structure
@@ -85,8 +92,10 @@ python spark_jobs/03_ml_predictive_maintenance.py
 ├── spark_jobs/
 │   ├── 02_etl_bronze_to_silver_gold.py  # Module M2: PySpark ETL + Parquet benchmark
 │   └── 03_ml_predictive_maintenance.py  # Module M3: PySpark MLlib Random Forest
+├── app.py                           # Module M4: Streamlit BI Web App entry point
+├── bi_app/                          # Module M4: auth, data access, theme, role-gated views
 ├── dashboard/
-│   └── POWERBI_BLUEPRINT.md         # Module M4: Exact DAX & 7-feature layout guide
+│   └── POWERBI_BLUEPRINT.md         # Legacy Power BI blueprint (superseded by the Streamlit app)
 └── docs/
     └── TEAM_TASK_BOARD.md           # Sprint schedule & module ownership
 ```
