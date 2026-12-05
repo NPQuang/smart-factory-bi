@@ -10,7 +10,7 @@
 | :--- | :--- | :--- | :--- | :--- | :--- |
 | **Ngô Phương Quang** *(Lead)* | `2352967` | `@NPQuang` | **M3** (Spark MLlib Tuning) + **M5** (Integration, Presentation Slides PDF, Demo Video Stitching) | `feat/m3-spark-ml` | In Progress |
 | **Mossab Jellouli** | `2660030` | `@M-Jel` | **M1/M2** (RustFS Bronze Ingestion, PySpark ETL & Benchmark Verification) + **Final Report (PDF)** | `feat/m1-m2-etl` | Claimed |
-| **Ayoub Er Rabhi** | `2660034` | `@Ayoooub222` | **M4** (BI Web App: Streamlit + Plotly, Sign-Up/Login, 3 Roles, 7+ Interactive Features) | `feat/m4-streamlit` | Claimed |
+| **Ayoub Er Rabhi** | `2660034` | `@Ayoooub222` | **M4** (BI Web App: Streamlit + Plotly, Sign-Up/Login, 3 Roles, 7+ Interactive Features) | `feat/m4-streamlit` | In Review |
 
 ---
 
@@ -38,12 +38,12 @@
 - [ ] Populate PostgreSQL `fact_predictions` with calibrated risk tiers (`Low`, `Medium`, `High`, `Critical`).
 
 ### M4 — BI Web App: Streamlit + Plotly (`@Ayoooub222`)
-- [ ] Build `app.py` (or modular `app/` folder) connected directly to PostgreSQL `smart_factory_dw`.
-- [ ] Implement **Sign-Up / Login** backed by `dim_users` (`bcrypt` password hashing) with **3 Role-Based Views**:
+- [x] Build `app.py` (or modular `app/` folder) connected directly to PostgreSQL `smart_factory_dw`.
+- [x] Implement **Sign-Up / Login** backed by `dim_users` (`bcrypt` password hashing) with **3 Role-Based Views**:
   - **Admin:** All pages + System/Pipeline Health & User/Threshold Admin Panel.
   - **Plant Executive:** Executive Overview (Page 1) + What-If ROI Simulator (Page 4), all plants.
   - **Maintenance Engineer:** Root-Cause Telemetry (Page 2) + ML Risk Monitor (Page 3) + Prescriptive Queue (Page 4, scoped to assigned plant with working "Schedule Inspection" write-back to `fact_maintenance_actions`).
-- [ ] Deliver **7+ interactive Plotly features** with modern dark/clean industrial UI/UX (see `docs/AI_CONTEXT_BRIEF.md`).
+- [x] Deliver **7+ interactive Plotly features** with modern dark/clean industrial UI/UX (see `docs/AI_CONTEXT_BRIEF.md`).
 
 ### M5 — Integration, Slides & Demo Video (`@NPQuang`)
 - [ ] Merge all PRs, run end-to-end verification (`01` → `02` → `03` → `streamlit run app.py`).

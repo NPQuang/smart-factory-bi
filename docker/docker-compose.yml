@@ -44,6 +44,7 @@ services:
       - postgres_data:/var/lib/postgresql/data
       - ../sql_warehouse/01_init_star_schema.sql:/docker-entrypoint-initdb.d/01_init_star_schema.sql:ro
       - ../sql_warehouse/02_init_auth_and_actions.sql:/docker-entrypoint-initdb.d/02_init_auth_and_actions.sql:ro
+      - ../sql_warehouse/03_init_app_settings.sql:/docker-entrypoint-initdb.d/03_init_app_settings.sql:ro
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-dw_admin} -d ${POSTGRES_DB:-smart_factory_dw}"]
       interval: 10s
