@@ -1,0 +1,42 @@
+/* Dark industrial look for the Streamlit app (loaded by theme.inject_css). */
+:root { --surface: #191919; --ink: #efefef; --ink2: #9c9c9c; --border: rgba(255, 255, 255, 0.10); }
+
+.block-container { padding-top: 2.2rem; padding-bottom: 3rem; max-width: 1480px; }
+h1, h2, h3 { letter-spacing: -0.01em; }
+
+/* Page header: title + subtitle on the left, analytics-stage chip on the right */
+.page-head { display: flex; align-items: flex-end; justify-content: space-between;
+             border-bottom: 1px solid var(--border); padding-bottom: .6rem; margin-bottom: 1.1rem; }
+.page-head h1 { font-size: 1.65rem; margin: 0; padding: 0; font-weight: 650; }
+.page-head .sub { color: var(--ink2); font-size: .9rem; margin-top: .15rem; }
+.stage-chip { font-size: .72rem; text-transform: uppercase; letter-spacing: .08em; color: var(--ink2);
+              border: 1px solid var(--border); border-radius: 999px; padding: .25rem .7rem; white-space: nowrap; }
+
+/* KPI tiles */
+.kpi { background: var(--surface); border: 1px solid var(--border); border-radius: 12px;
+       padding: .9rem 1rem .8rem; min-height: 118px; }
+.kpi .label { color: var(--ink2); font-size: .74rem; text-transform: uppercase; letter-spacing: .06em;
+              white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.kpi .value { font-size: 1.75rem; font-weight: 650; margin-top: .2rem; line-height: 1.15; }
+.kpi .value.long { font-size: 1.2rem; padding: .3rem 0 .2rem; overflow-wrap: anywhere; }
+.kpi .note { color: var(--ink2); font-size: .78rem; margin-top: .25rem; }
+.kpi .accent { display: inline-block; width: 8px; height: 8px; border-radius: 2px; margin-right: .4rem; }
+
+/* Section titles inside a page */
+.section { font-size: 1.02rem; font-weight: 620; margin: 1.3rem 0 .15rem; }
+.section-sub { color: var(--ink2); font-size: .83rem; margin-bottom: .5rem; }
+
+/* Sidebar user card */
+.user-card { background: var(--surface); border: 1px solid var(--border); border-radius: 12px;
+             padding: .75rem .9rem; margin-bottom: .6rem; }
+.user-card .name { font-weight: 620; }
+.user-card .meta { color: var(--ink2); font-size: .8rem; }
+
+/* Login page */
+.auth-brand { text-align: center; margin: 3rem 0 1.2rem; }
+.auth-brand h1 { font-size: 2rem; margin: .3rem 0 0; }
+.auth-brand p { color: var(--ink2); margin: .2rem 0 0; }
+.auth-logo { font-size: 2.4rem; color: #338ced; }
+
+div[data-testid="stForm"] { border: none; }
+div[data-testid="stSidebarNav"] { padding-top: .4rem; }
