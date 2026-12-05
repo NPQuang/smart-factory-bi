@@ -1,10 +1,13 @@
 {
   "raw_rows": 1516948,
   "csv_size_mb": 208.19,
-  "parquet_size_mb": 40.15,
+  "parquet_size_mb": 40.14,
   "compression_savings_pct": 80.7,
-  "csv_read_sec": 4.38,
-  "parquet_write_sec": 6.93,
-  "parquet_filtered_query_sec": 0.62,
-  "failed_sensor_rows": 29960
+  "csv_read_sec": 6.49,
+  "parquet_write_sec": 21.8,
+  "parquet_filtered_query_sec": 0.94,
+  "failed_sensor_rows": 29960,
+  "bronze_download_sec": 0.93,
+  "silver_upload_sec": 3.96,
+  "silver_files_in_rustfs": 65
 }
