@@ -1,5 +1,5 @@
 """
-MODULE M1: Data Lake Ingestion (Local Raw -> MinIO Bronze Bucket)
+MODULE M1: Data Lake Ingestion (Local Raw -> RustFS Bronze Bucket)
 -----------------------------------------------------------------
 Uploads:
   1. MetroPT-3 raw sensor CSV (structured, 1.51M+ rows)
@@ -45,7 +45,7 @@ def main():
         ("data/metadata/failure_catalog.csv", "metadata/failure_catalog.csv"),
     ]
 
-    print(f"=== Ingesting Raw Files into MinIO ({MINIO_ENDPOINT}/{BRONZE_BUCKET}) ===")
+    print(f"=== Ingesting Raw Files into RustFS ({MINIO_ENDPOINT}/{BRONZE_BUCKET}) ===")
     for local_path, object_name in files_to_upload:
         if not os.path.exists(local_path):
             print(f"[MISSING] {local_path}")

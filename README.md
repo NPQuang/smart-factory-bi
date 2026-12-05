@@ -12,16 +12,16 @@
 [MetroPT-3 CSV (1.51M rows) + JSON Metadata]
                  │  scripts/01_ingest_bronze.py
                  ▼
-      [MinIO Data Lake: bronze/]        <-- Raw immutable storage (Volume + Variety)
+      [RustFS Data Lake: bronze/]       <-- Raw immutable storage (Volume + Variety)
                  │  spark_jobs/02_etl_bronze_to_silver_gold.py
                  ▼
-      [MinIO / Silver Parquet]          <-- Cleaned, IQR-flagged, columnar Parquet
+      [RustFS: silver/ Parquet]         <-- Cleaned, IQR-flagged, columnar Parquet
                  │  spark_jobs/03_ml_predictive_maintenance.py
                  ▼
    [PostgreSQL Gold Star Schema]        <-- dim_machine, dim_time, dim_failure_type,
                  │                          fact_operations, fact_predictions
                  ▼
-     [Power BI Desktop (7 Features)]    <-- Descriptive -> Diagnostic -> Predictive -> Prescriptive
+ [Streamlit + Plotly Web App (7+ Features)] <-- Descriptive -> Diagnostic -> Predictive -> Prescriptive
 ```
 
 ---
@@ -33,11 +33,11 @@
 # 1. Copy environment variables
 cp .env.example .env
 
-# 2. Start MinIO (Data Lake) and PostgreSQL (Gold Data Warehouse)
+# 2. Start RustFS (Data Lake) and PostgreSQL (Gold Data Warehouse)
 docker compose -f docker/docker-compose.yml up -d
 
 # Verify services:
-# - MinIO Console: http://localhost:9001 (user: minioadmin / pass: minioadmin123)
+# - RustFS Console: http://localhost:9001 (user: minioadmin / pass: minioadmin123)
 # - PostgreSQL DW: localhost:5432 (db: smart_factory_dw / user: dw_admin)
 ```
 
@@ -52,7 +52,7 @@ source .venv/bin/activate
 pip install -r requirements.txt
 ```
 
-### 3. Populate Dummy Gold Data (Unblocks Power BI on Day 1!)
+### 3. Populate Dummy Gold Data (Unblocks the BI app on Day 1!)
 ```bash
 python scripts/00_generate_dummy_gold.py
 ```
@@ -72,21 +72,21 @@ python spark_jobs/03_ml_predictive_maintenance.py
 ## Repository Structure
 ```text
 ├── docker/
-│   └── docker-compose.yml           # MinIO + Postgres (+ optional Spark Cluster profile)
+│   └── docker-compose.yml           # RustFS + Postgres
 ├── data/
 │   ├── raw/                         # Place MetroPT3(AirCompressor).csv here (gitignored)
 │   ├── metadata/                    # machine_metadata.json & failure_catalog.csv
-│   └── dummy_gold/                  # Day-1 dummy Gold CSVs for Power BI
+│   └── dummy_gold/                  # Day-1 dummy Gold CSVs for the BI app
 ├── sql_warehouse/
 │   └── 01_init_star_schema.sql      # Gold Star Schema DDL + BI Views (auto-runs in Postgres)
 ├── scripts/
 │   ├── 00_generate_dummy_gold.py    # Populates dummy Gold data into Postgres + CSVs
-│   └── 01_ingest_bronze.py          # Module M1: Uploads raw files to MinIO Bronze
+│   └── 01_ingest_bronze.py          # Module M1: Uploads raw files to RustFS Bronze
 ├── spark_jobs/
 │   ├── 02_etl_bronze_to_silver_gold.py  # Module M2: PySpark ETL + Parquet benchmark
 │   └── 03_ml_predictive_maintenance.py  # Module M3: PySpark MLlib Random Forest
 ├── dashboard/
-│   └── POWERBI_BLUEPRINT.md         # Module M4: Exact DAX & 7-feature layout guide
+│   └── POWERBI_BLUEPRINT.md         # Early Power BI plan (M4 now uses Streamlit + Plotly)
 └── docs/
     └── TEAM_TASK_BOARD.md           # Sprint schedule & module ownership
 ```
