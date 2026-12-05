@@ -1,8 +1,12 @@
-"""Per-run view context: who is logged in and which global slice is selected."""
+"""ViewContext: everything a page needs to know about the current run.
+
+It holds the logged-in user, the machines and dates picked in the sidebar,
+and the Admin settings. Pages receive it as their only argument.
+"""
 
 from __future__ import annotations
 
-from dataclasses import dataclass, field
+from dataclasses import dataclass
 from datetime import date
 
 import pandas as pd
@@ -10,20 +14,27 @@ import pandas as pd
 from bi_app.config import ROLE_ADMIN, ROLE_ENGINEER, ROLE_EXEC
 
 
+def as_date_range(picked, fallback: tuple[date, date]) -> tuple[date, date]:
+    """st.date_input returns only one date while the user is still choosing; use the fallback then."""
+    if isinstance(picked, tuple) and len(picked) == 2:
+        return picked
+    return fallback
+
+
 @dataclass
 class ViewContext:
-    user: dict
-    machines: pd.DataFrame          # machines in the user's scope AND the sidebar filter
-    start: date
+    user: dict                    # row of dim_users (without the password hash)
+    machines: pd.DataFrame        # machines the user may see AND selected in the sidebar
+    start: date                   # global date filter
     end: date
-    shifts: tuple[str, ...]
-    settings: dict[str, str]
-    data_min: date
+    shifts: tuple[str, ...]       # selected shifts
+    settings: dict[str, str]      # Admin thresholds (app_settings)
+    data_min: date                # first and last day available in the Gold layer
     data_max: date
-    extra: dict = field(default_factory=dict)
 
     @property
     def machine_ids(self) -> tuple[str, ...]:
+        """Selected machine ids, as a tuple (hashable, so it works with st.cache_data)."""
         return tuple(self.machines["machine_id"])
 
     @property
@@ -36,11 +47,14 @@ class ViewContext:
 
     @property
     def can_schedule(self) -> bool:
+        """Engineers and Admins can schedule inspections."""
         return self.role in (ROLE_ADMIN, ROLE_ENGINEER)
 
     @property
     def can_simulate_roi(self) -> bool:
+        """Executives and Admins see the ROI simulator."""
         return self.role in (ROLE_ADMIN, ROLE_EXEC)
 
     def setting(self, key: str, cast=float):
+        """Read an Admin setting converted to a number, e.g. ctx.setting('alert_threshold')."""
         return cast(self.settings[key])

@@ -1,4 +1,4 @@
-"""Central configuration: DB credentials, file paths, roles and defaults."""
+"""App settings in one place: database connection, file paths, roles and constants."""
 
 from __future__ import annotations
 
@@ -53,11 +53,12 @@ SHIFTS = ("Morning", "Afternoon", "Night")
 RISK_TIERS = ("Low", "Medium", "High", "Critical")
 ACTION_STATUSES = ("Scheduled", "In Progress", "Completed")
 
-# Documented MetroPT-3 signature event (AI_CONTEXT_BRIEF.md §1)
+# The documented MetroPT-3 air leak used in the demo (see docs/AI_CONTEXT_BRIEF.md)
 SIGNATURE_MACHINE = "APU-01"
 SIGNATURE_START = datetime(2020, 6, 5, 10, 0)
 SIGNATURE_END = datetime(2020, 6, 7, 14, 30)
 
+# Sensor column -> (display name, unit)
 SENSORS = {
     "avg_oil_temp_c": ("Oil temperature", "°C"),
     "avg_dv_pressure_bar": ("DV pressure", "bar"),
@@ -71,6 +72,7 @@ SENSORS = {
 
 
 def load_json(path: Path) -> dict | list | None:
+    """Read a JSON file; return None if it is missing or invalid."""
     try:
         with open(path, "r", encoding="utf-8") as fh:
             return json.load(fh)
@@ -79,7 +81,7 @@ def load_json(path: Path) -> dict | list | None:
 
 
 def default_settings() -> dict[str, str]:
-    """Admin-tunable thresholds. Alert threshold defaults to the M3 winner's."""
+    """Default Admin thresholds. The alert threshold comes from the M3 model metrics file."""
     metrics = load_json(ML_METRICS_PATH) or {}
     return {
         "alert_threshold": str(metrics.get("alert_threshold", 0.6)),

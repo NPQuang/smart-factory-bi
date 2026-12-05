@@ -66,7 +66,8 @@ bi_app/
   db.py                    # psycopg2 helpers (NUMERIC -> float), idempotent app-schema creation
   auth.py                  # bcrypt hashing, seed, login, sign-up UI
   data.py                  # cached Gold queries + failure episodes / lead-time analytics
-  theme.py                 # validated colour palette, Plotly template, CSS, KPI tiles
+  theme.py                 # colour palette, Plotly template, KPI tiles and other HTML widgets
+  style.css                # page styling (loaded by theme.inject_css)
   context.py               # ViewContext (user + global filter slice)
   views/executive.py | telemetry.py | risk.py | planner.py | admin.py
 sql_warehouse/03_init_app_settings.sql   # app_settings table for the Admin threshold panel
