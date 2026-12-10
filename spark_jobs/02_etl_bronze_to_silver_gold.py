@@ -28,8 +28,25 @@ try:
 except ImportError:
     pass
 
-RAW_CSV_PATH = os.getenv("RAW_CSV_PATH", "data/raw/MetroPT3(AirCompressor).csv")
+RUSTFS_ENDPOINT = os.getenv("MINIO_ENDPOINT", "localhost:9000")
+RUSTFS_ACCESS_KEY = os.getenv("MINIO_ROOT_USER", "minioadmin")
+RUSTFS_SECRET_KEY = os.getenv("MINIO_ROOT_PASSWORD", "minioadmin123")
+BRONZE_BUCKET = os.getenv("MINIO_BUCKET_BRONZE", "bronze")
+SILVER_BUCKET = os.getenv("MINIO_BUCKET_SILVER", "silver")
+
+# Bronze objects written by scripts/01_ingest_bronze.py, and where we copy them locally for Spark
+BRONZE_OBJECTS = {
+    "sensors": "sensors/metropt3_raw.csv",
+    "machines": "metadata/machine_metadata.json",
+    "failures": "metadata/failure_catalog.csv",
+}
+BRONZE_CACHE_DIR = "data/bronze_cache"
+RAW_CSV_PATH = os.path.join(BRONZE_CACHE_DIR, "metropt3_raw.csv")
+MACHINES_PATH = os.path.join(BRONZE_CACHE_DIR, "machine_metadata.json")
+FAILURES_PATH = os.path.join(BRONZE_CACHE_DIR, "failure_catalog.csv")
+
 SILVER_LOCAL_DIR = "data/silver_local/metropt3_parquet"
+SILVER_PREFIX = "metropt3_parquet"
 BENCHMARK_OUT = "benchmarks/storage_benchmark.json"
 
 # Documented ground-truth failure intervals in MetroPT-3 (UCI ID 791)
@@ -50,6 +67,47 @@ def dir_size_mb(path: str) -> float:
     return total / (1024 * 1024)
 
 
+def rustfs_client():
+    from minio import Minio
+    return Minio(RUSTFS_ENDPOINT, access_key=RUSTFS_ACCESS_KEY, secret_key=RUSTFS_SECRET_KEY, secure=False)
+
+
+def extract_from_bronze(client) -> float:
+    """Download the raw files from the RustFS Bronze bucket. Returns the download time in seconds."""
+    if not client.bucket_exists(BRONZE_BUCKET):
+        raise RuntimeError(
+            f"Bucket '{BRONZE_BUCKET}' not found on {RUSTFS_ENDPOINT}. "
+            "Start Docker and run scripts/01_ingest_bronze.py first."
+        )
+    os.makedirs(BRONZE_CACHE_DIR, exist_ok=True)
+    local_paths = {"sensors": RAW_CSV_PATH, "machines": MACHINES_PATH, "failures": FAILURES_PATH}
+    t0 = time.perf_counter()
+    for key, object_name in BRONZE_OBJECTS.items():
+        client.fget_object(BRONZE_BUCKET, object_name, local_paths[key])
+        print(f"[BRONZE] s3://{BRONZE_BUCKET}/{object_name} -> {local_paths[key]}")
+    return time.perf_counter() - t0
+
+
+def upload_silver(client) -> tuple:
+    """Upload the Silver Parquet files to the RustFS Silver bucket. Returns (file count, seconds)."""
+    if not client.bucket_exists(SILVER_BUCKET):
+        client.make_bucket(SILVER_BUCKET)
+    # Remove the previous run so that old partitions do not stay in the bucket
+    for obj in client.list_objects(SILVER_BUCKET, prefix=SILVER_PREFIX + "/", recursive=True):
+        client.remove_object(SILVER_BUCKET, obj.object_name)
+    t0 = time.perf_counter()
+    n_files = 0
+    for root, _, filenames in os.walk(SILVER_LOCAL_DIR):
+        for fn in filenames:
+            if fn.endswith(".crc"):
+                continue  # Hadoop checksum files, not needed in the lake
+            local_path = os.path.join(root, fn)
+            rel = os.path.relpath(local_path, SILVER_LOCAL_DIR).replace(os.sep, "/")
+            client.fput_object(SILVER_BUCKET, f"{SILVER_PREFIX}/{rel}", local_path)
+            n_files += 1
+    return n_files, time.perf_counter() - t0
+
+
 def build_spark() -> SparkSession:
     return (
         SparkSession.builder
@@ -62,11 +120,10 @@ def build_spark() -> SparkSession:
 
 
 def main():
-    if not os.path.exists(RAW_CSV_PATH):
-        raise FileNotFoundError(
-            f"Raw dataset not found at '{RAW_CSV_PATH}'. "
-            "Download MetroPT-3 from UCI ML Repository and place it in data/raw/."
-        )
+    # 0. READ FROM THE BRONZE LAYER (RustFS), not from data/raw/
+    client = rustfs_client()
+    bronze_download_sec = extract_from_bronze(client)
+    print(f"[BRONZE] Downloaded {len(BRONZE_OBJECTS)} objects in {bronze_download_sec:.2f}s")
 
     os.makedirs("benchmarks", exist_ok=True)
     spark = build_spark()
@@ -143,6 +200,9 @@ def main():
     pq_count = spark.read.parquet(SILVER_LOCAL_DIR).filter(F.col("is_failed") == 1).count()
     parquet_query_sec = time.perf_counter() - t_pq
 
+    silver_files, silver_upload_sec = upload_silver(client)
+    print(f"[SILVER] Uploaded {silver_files} files to s3://{SILVER_BUCKET}/{SILVER_PREFIX}/ in {silver_upload_sec:.2f}s")
+
     benchmark = {
         "raw_rows": raw_count,
         "csv_size_mb": round(csv_size_mb, 2),
@@ -152,6 +212,9 @@ def main():
         "parquet_write_sec": round(parquet_write_sec, 2),
         "parquet_filtered_query_sec": round(parquet_query_sec, 2),
         "failed_sensor_rows": pq_count,
+        "bronze_download_sec": round(bronze_download_sec, 2),
+        "silver_upload_sec": round(silver_upload_sec, 2),
+        "silver_files_in_rustfs": silver_files,
     }
     with open(BENCHMARK_OUT, "w", encoding="utf-8") as f:
         json.dump(benchmark, f, indent=2)
@@ -211,7 +274,7 @@ def load_gold_to_postgres(df_hourly):
     )
     cur = conn.cursor()
 
-    with open("data/metadata/machine_metadata.json", "r", encoding="utf-8") as f:
+    with open(MACHINES_PATH, "r", encoding="utf-8") as f:
         machines = json.load(f)
     for m in machines:
         cur.execute(
@@ -224,7 +287,7 @@ def load_gold_to_postgres(df_hourly):
              m["production_line"], m["install_year"], m["rated_pressure_bar"], m["downtime_cost_per_hr"]),
         )
 
-    fc = pd.read_csv("data/metadata/failure_catalog.csv")
+    fc = pd.read_csv(FAILURES_PATH)
     for _, r in fc.iterrows():
         cur.execute(
             """

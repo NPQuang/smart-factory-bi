@@ -15,6 +15,7 @@ data/raw/*
 !data/raw/.gitkeep
 data/dummy_gold/*.csv
 !data/dummy_gold/.gitkeep
+data/bronze_cache/
 data/silver_local/
 data/gold_exports/
 
